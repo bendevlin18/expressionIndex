@@ -39,6 +39,9 @@ All functions live in two R files:
 - `seurat_gene_var()` — computes per-cell gene variance using `sparseMatrixStats::colVars`, adds to Seurat metadata
 - `rolling_variance_index()` — orders cells by index, computes rolling window averages of index and variance; requires both `calculate_index_seurat()` and `seurat_gene_var()` to have been run first
 - `find_transition_genes()` — chunked Spearman rank correlation of each gene against an index column; chunk processing avoids memory overload
+- `create_index()` — derives a new index (gene / direction / valence) from a matrix and two sample groups. `method` picks genes: `ttest` (default, uncorrected, matches the Python pipeline), `ttest_fdr`, `wilcox` (vectorised, BH), `boruta`, `splsda`, `elasticnet` (the last three use Suggests packages Boruta / mixOmics / glmnet). Direction always comes from log2FC of min-max scaled expression
+- `create_index_deseq()` — groups from a colData column; adds `method = "deseq2"` (negative binomial Wald test on raw counts, optional `covariates` and `lfc_threshold`); other methods run on VST or normalized counts
+- `create_index_seurat()` — groups from a meta.data column; per cell by default, or with `sample_by` sums counts to pseudobulk (`pseudobulk_dds()`) and hands off to `create_index_deseq()`
 - `calculate_tpm.matrix()` / `calculate_tpm.DESeqDataSet()` — TPM calculation utilities (RPK → per-sample scaling)
 
 **Built-in index datasets** (stored as `.rda` in `data/`):
@@ -55,7 +58,6 @@ Each dataset is a data frame with columns `gene`, `direction` (`"UP"`/`"DOWN"`),
 - `sparseMatrixStats` — efficient sparse matrix column variance
 - `matrixStats` — `rowRanks()` used in chunked correlation
 - `Matrix` — sparse matrix row means for expression filtering
-- `stringr` — `str_to_title()` to normalize gene name casing
 
 ## Documentation
 

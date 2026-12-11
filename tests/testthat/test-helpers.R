@@ -5,7 +5,8 @@
 # ---- scale_expression -------------------------------------------------------
 
 test_that("scale_expression min-max scales each gene row to [0, 1]", {
-  scaled <- expressionIndex:::scale_expression(dummy_mat)
+  # GeneD is all zero and stays at 0 (see the constant-gene test), so leave it out
+  scaled <- expressionIndex:::scale_expression(dummy_mat[rownames(dummy_mat) != "GeneD", ])
 
   # every row should have a minimum of 0 and maximum of 1
   row_mins <- apply(scaled, 1, min)

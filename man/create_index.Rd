@@ -8,7 +8,14 @@ create_index(
   mat,
   group1,
   group2,
+  method = c("ttest", "ttest_fdr", "wilcox", "boruta", "splsda", "elasticnet"),
   p_threshold = 0.05,
+  n_features = 50,
+  alpha = 0.5,
+  lambda = c("lambda.min", "lambda.1se"),
+  nfolds = 10,
+  max_runs = 100,
+  seed = NULL,
   gene_column = "gene",
   direction_column = "direction",
   valence_column = "valence"
@@ -21,7 +28,27 @@ create_index(
 
 \item{group2}{Character vector of column names representing the high/late state}
 
-\item{p_threshold}{Significance cutoff for the t-test. Default is 0.05}
+\item{method}{How to choose genes: \code{"ttest"} (default), \code{"ttest_fdr"},
+\code{"wilcox"}, \code{"boruta"},
+\code{"splsda"} or \code{"elasticnet"}}
+
+\item{p_threshold}{\code{"ttest"}, \code{"ttest_fdr"} and \code{"wilcox"} only: cutoff
+for the p (or FDR-adjusted p) value. Default is 0.05}
+
+\item{n_features}{\code{"splsda"} only: number of genes to keep. Default is 50}
+
+\item{alpha}{\code{"elasticnet"} only: mix between ridge (0) and lasso (1). Default is 0.5}
+
+\item{lambda}{\code{"elasticnet"} only: \code{"lambda.min"} (default) or
+\code{"lambda.1se"} (sparser)}
+
+\item{nfolds}{\code{"elasticnet"} only: cross-validation folds, capped at the number
+of samples. Default is 10}
+
+\item{max_runs}{\code{"boruta"} only: maximum number of random forest runs. Default is 100}
+
+\item{seed}{Optional random seed, for reproducible \code{"boruta"} and
+\code{"elasticnet"} results. Note that this sets the global seed}
 
 \item{gene_column}{Name for the gene column in the output data frame. Default is \code{"gene"}}
 
@@ -35,9 +62,36 @@ and \code{valence} (log2 fold change), sorted descending by valence. This output
 directly compatible with \code{calculate_index()} and the rest of the pipeline.
 }
 \description{
-Identifies genes that are significantly differentially expressed between two
-sample groups and returns an index data frame compatible with \code{calculate_index()}.
-Expression is min-max scaled per gene before testing so all genes contribute
-equal weight. Significance is determined by a two-sample t-test and the direction
-of regulation by log2 fold change (group2 / group1).
+Picks the genes that separate two sample groups and returns an index data frame
+compatible with \code{calculate_index()}. Expression is min-max scaled per gene
+first, so all genes carry equal weight. Four ways of choosing genes are offered
+through \code{method}:
+}
+\details{
+\describe{
+\item{\code{"ttest"} (default)}{Two-sample t-test (equal variances) per gene,
+kept if \code{p < p_threshold}. No multiple-testing correction, matching the
+original Python pipeline.}
+\item{\code{"ttest_fdr"}}{The same t-test, with Benjamini-Hochberg FDR correction
+across all tested genes; kept if the adjusted p is below \code{p_threshold}.
+The statistically safer choice, but with few samples it can keep very few genes.}
+\item{\code{"wilcox"}}{Wilcoxon rank-sum test per gene (normal approximation with
+tie and continuity correction, as \code{wilcox.test(exact = FALSE)}), with
+Benjamini-Hochberg FDR correction; kept if the adjusted p is below
+\code{p_threshold}. Makes no normality assumption, so it suits zero-heavy
+single-cell data, and is computed for all genes at once, so it is fast.}
+\item{\code{"boruta"}}{Boruta all-relevant feature selection (random forests
+against shuffled "shadow" copies of each gene). Genes the algorithm confirms
+are kept; tentative ones are dropped. Needs the \pkg{Boruta} package.}
+\item{\code{"splsda"}}{Sparse PLS discriminant analysis with one component;
+the \code{n_features} genes with the largest loadings are kept. Needs the
+\pkg{mixOmics} package.}
+\item{\code{"elasticnet"}}{Penalized logistic regression with cross-validated
+lambda; genes with non-zero coefficients are kept. Needs the \pkg{glmnet} package.}
+}
+
+Whichever method picks the genes, each gene's direction comes from its log2 fold
+change (group2 / group1) on the scaled data, so \code{"UP"} always means higher in
+group2. Genes whose scaled mean is 0 in either group have no defined fold change
+and are left out before selection, for every method.
 }
