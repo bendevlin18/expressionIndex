@@ -7,17 +7,23 @@ Description: What the package does (one paragraph).
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Imports: 
     DESeq2,
     Matrix,
     matrixStats,
     Seurat,
     sparseMatrixStats,
-    stringr,
     SummarizedExperiment
+Suggests:
+    Boruta,
+    glmnet,
+    mixOmics,
+    SeuratObject,
+    testthat (>= 3.0.0)
+biocViews:
 Depends: 
     R (>= 3.5)
 LazyData: true
 URL: https://github.com/bendevlin18/expressionIndex
 BugReports: https://github.com/bendevlin18/expressionIndex/issues
+Config/roxygen2/version: 8.1.2

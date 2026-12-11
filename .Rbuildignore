@@ -4,3 +4,7 @@
 ^\\.Rproj\\.user$
 ^\.*\\.Rproj$
 ^^\\.git$$
+^CLAUDE\.md$
+^README\.Rmd$
+^plans\.md$
+^python$
